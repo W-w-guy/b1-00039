@@ -6,10 +6,10 @@
 [PASS] [AC1] V35 被校验的文本文件全部纯 LF（无 CRLF） | 含 CRLF 文件数=0 []
 PARTS 4/4 brief.md=1257字节 data.json=3档 index.html=2087B rubric.md=24条
 [PASS] [AC2] V06 全新目录 http=200 并渲染出 3 张套餐卡 | http=200 cards=3 fresh_dir=yes
-[PASS] [AC2] V07 外网请求数 = 0 | requests=4 hosts=['127.0.0.1:55375'] external=0
+[PASS] [AC2] V07 外网请求数 = 0 | requests=4 hosts=['127.0.0.1:34921'] external=0
 [PASS] [AC2] V08 console 报错数 = 0 | console_errors=0
 [PASS] [AC2] V09 375px 无横向滚动 | scrollWidth=375 <= 375
-[PASS] [AC2] V10 首屏可交互 ≤ 2000 ms | interactive_ms=227
+[PASS] [AC2] V10 首屏可交互 ≤ 2000 ms | interactive_ms=175
 [PASS] [AC2] V11 F01 点 CTA 后 #pricing 进入视口 | pricing.top=-0 pricing.bottom=334 viewport_h=900
 [PASS] [AC2] V12 F02 三张套餐卡 = data.json 的 3 档 | cards=[('starter', 0), ('team', 3900), ('business', 8900)]
 [PASS] [AC2] V13 F03 年付价 = 整数分换算的结果 | annual=[0, 39780, 90780] expect=[0, 39780, 90780]
