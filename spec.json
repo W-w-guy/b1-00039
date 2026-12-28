@@ -1,0 +1,63 @@
+{
+ "code": "00039",
+ "diff": "medium",
+ "brand": "工时宝",
+ "brand_en": "HourBao",
+ "desc": "项目工时与请假管理",
+ "desc_en": "time tracking and leave approvals",
+ "topic": "「工时宝」项目工时与请假管理 SaaS 的落地页——三档套餐月付/年付切换、FAQ 折叠、试用申请表单",
+ "keywords": [
+  "工时宝",
+  "工时管理",
+  "请假审批"
+ ],
+ "plans": [
+  [
+   "starter",
+   "入门版",
+   "Starter",
+   0
+  ],
+  [
+   "team",
+   "团队版",
+   "Team",
+   3900
+  ],
+  [
+   "business",
+   "企业版",
+   "Business",
+   8900
+  ]
+ ],
+ "discount_bp": 8500,
+ "quota_labels": [
+  "成员",
+  "项目",
+  "存储(GB)",
+  "月度报表"
+ ],
+ "quota_vals": [
+  [
+   "3",
+   "5",
+   "1",
+   "0"
+  ],
+  [
+   "25",
+   "200",
+   "20",
+   "10"
+  ],
+  [
+   "100",
+   "不限",
+   "200",
+   "不限"
+  ]
+ ],
+ "pid": "8318",
+ "scene": "saas"
+}
