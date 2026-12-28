@@ -8,15 +8,30 @@ SCENE_ZH = {"saas": "SaaS 落地页", "dining": "餐饮点餐"}
 
 ACS = [
     ("AC1", "一道完整的「%(scene)s·Visual Coding 网站开发·%(d)s」题：原始需求、输入素材、参考成品、rubric 四部分齐全，放一个目录/仓库。",
-     "对交付目录做清单断言：brief.md ≥800 字（R1→R3 三轮、全部功能点 F01~F%(nf)02d）；data.json 结构（scene 专属 schema）；rubric.md 24 条 Q-01..Q-24；reference/ 文件非空；wireframes/ 三张 PNG ≥5KB。路径二：把包复制到全新临时目录再起服务，四部分在干净目录里都在。"),
+     "路径一：对交付目录逐项断言 brief.md ≥800 字（R1→R3 三轮、功能点 F01~F%(nf)02d 逐个在文中）、data.json 结构完整、rubric.md 24 条 Q-01..Q-24、reference/ 文件非空、wireframes/ 三张 PNG ≥5KB；路径二：把包复制到全新临时目录再起服务，四部分在干净目录里逐项复读（与磁盘清单不是同一份依据）。"
+     "压边界：brief.md 字数下限 800（本包实测见输出行）、rubric 行数恰为 24、data.json 计数恰为 3 档套餐+6 条 FAQ+8 条评价（餐饮类为 24 道菜）、单张 PNG 下限 5120 字节。"
+     "反向对照：把 rubric.md 删掉必须报 V03 红、data.json 删一个字段必须报 V02 红——若删了还是全绿，说明断言没有咬住。"
+     "反证：注入 I01（删 rubric.md）与 I02（删字段）必须变红。逐对象：brief/data/rubric/reference/wireframes 五类逐个打印字数、条数、字节数。"),
     ("AC2", "参考成品能在干净环境启动运行，与原始需求逐条对应，达可交付水准。",
-     "把包复制到全新临时目录起 http 服务（python3 标准库），Playwright 真开浏览器：http=200 首屏渲染、外网请求 0（只 127.0.0.1）、console 报错 0、375px 无横向滚动（scrollWidth ≤ 375）、可交互 ≤2000ms；再把 brief.md 的功能点逐条真点一遍：%(feats)s。路径二：断言独立性来自两层——磁盘/JSON 依据（data.json 独立计算期望）vs 浏览器 DOM 读数（文本、data-price-fen、disabled、location.search）。"),
+     "路径一：把包复制到全新临时目录起 http 服务（python3 标准库），Playwright 真开浏览器读 DOM：http=200、外网请求 0（只有 127.0.0.1）、console 报错 0、375px 视口 scrollWidth ≤ 375、可交互 ≤2000ms，再把 brief.md 的功能点逐条真点一遍；路径二：期望值由 data.json 独立算出（如年付价 =(monthly_fen×12×discount_bp+5000)//10000），与页面 DOM 上的 data-price-fen 比对，与 DOM 不是同一份依据。"
+     "压边界：scrollWidth 上限 375、可交互上限 2000ms、年付换算取整 39780 与月价 3900 两个端点、售罄按钮 disabled 必须为 true。"
+     "反向对照：非法邮箱必须被阻断（#receipt 仍 hidden）且合法提交必须出现回执号 TR-20260302-0001，否则「一律拒绝」也能让阻断断言全绿。"
+     "反证：变异 M01（年付换算翻倍）必须报 V13 红、M03（删邮箱校验）必须报 V16 红。逐对象：%(perobj)s 逐个打印。"),
     ("AC3", "rubric 对视觉、功能、定量结果各有可判定（是/否）的达标条件。",
-     "解析 rubric.md 表格 24 行 × 5 列（编号/类型/阈值/判定方法/是或否）：视觉 6、功能 12、定量 6；阈值列每条含数字；是否列只允许 是 或 否；判定方法列非空。路径二：另用正则从 rubric.md 原文重数三类条目（| 视觉 | 等），与解析结果逐条相等。"),
+     "路径一：解析 rubric.md 表格 24 行 × 5 列（编号/类型/阈值/判定方法/是或否）；路径二：另用正则从 rubric.md 原文重数三类条目（| 视觉 | 等），与解析结果逐条相等——两条路径读的不是同一种解析方式。"
+     "压边界：行数恰为 24、类型分布恰为 视觉 6 / 功能 12 / 定量 6、是否列只允许「是」或「否」两种取值、阈值列每条必须含数字。"
+     "反向对照：把某条的是否列写成「或许」必须报 V25 红；把阈值列的数字删掉必须报 V26 红——否则「恒判是」也能过。"
+     "反证：注入 I01（删 rubric.md）必须报 V03/V22 红。逐对象：24 条 Q-01..Q-24 逐行打印类型与阈值。"),
     ("AC4", "附素材来源与授权说明（覆盖训练并允许改写）。",
-     "SOURCES.md 逐条列 4 个素材（data.json + 3 张线框 PNG），每条含 训练 与 改写 两词；对 4 个文件重算 sha256 与 SOURCES.md 里记的 sha256 逐位比对。路径二：正则扫 SOURCES.md/brief.md/README.md/BUILD.md 的外链，除 127.0.0.1 本机地址外必须为 0。"),
+     "路径一：SOURCES.md 逐条列 4 个素材（data.json + 3 张线框 PNG），每条含 训练 与 改写 两词，并对 4 个文件重算 sha256 与文档里记的逐位比对；路径二：正则扫 SOURCES.md/brief.md/README.md/BUILD.md 的外链，除 127.0.0.1 本机地址外必须为 0（文档声明 vs 磁盘哈希不是同一份依据）。"
+     "压边界：素材恰为 4 个、授权两词必须都出现、sha256 恰为 64 位十六进制且逐位相等、外部链接上限 0。"
+     "反向对照：改掉一位 sha 必须报 V31 红；加一条外链必须报 V32 红。反证：注入 I03（SOURCES.md 改一位 sha）必须报 V31 红。"
+     "逐对象：4 个素材逐个打印文件名与哈希比对结果。"),
     ("AC5", "属指定场景与题型，不与其他单重复。",
-     "metadata.json 断言 code=%(code)s（五位前导零原样）、scene=%(scene)s、type=Visual Coding 网站开发、rubric_count=24；本单选关键词集合与 neighbors.json 里其余同场景单的关键词集合求交集，必须为空。路径二：逐单打印关键词交集结果与题号，逐对象核对不与他单重复。"),
+     "路径一：metadata.json 断言 code=%(code)s（五位前导零原样）、scene=%(scene)s、type=Visual Coding 网站开发、rubric_count=24；路径二：本单关键词集合与 neighbors.json 里其余同场景单的关键词集合求交集，必须为空（元数据 vs 邻单清单不是同一份依据）。"
+     "压边界：code 必须是五位且前导零不能丢、keywords 至少 3 个、交集上限 0。"
+     "反向对照：把 scene 改成别的词必须报 V33 红；把关键词写成与邻单相同必须报 V34 红。反证：变异 M06 改错一处必须变红。"
+     "逐对象：场景 / 题型 / 题号 / 关键词交集 四项逐个打印。"),
 ]
 
 FEATS_S = "F01 首屏 CTA 滚到定价、F02 三档套餐按 data.json 渲染、F03 月付/年付整数分换算、F04 FAQ 一次只开一条、F05 表单必填与邮箱校验、F06 回执号 TR-20260302-0001 递增、F07 评价 8 条、F08 375px 无横滚"
@@ -44,7 +59,8 @@ def main():
     sc = SCENE_ZH[sp["scene"]]
     nf = 11 if (sp["scene"] == "saas" and sp["diff"] == "hard") else (8 if sp["scene"] == "saas" else 12)
     feats = FEATS_D if sp["scene"] == "dining" else (FEATS_H if sp["diff"] == "hard" else FEATS_S)
-    mapping = {"scene": sc, "d": d, "nf": nf, "code": sp["code"], "feats": feats}
+    perobj = ("3 档套餐各自的 data-price-fen 与 8 条评价姓名" if sp["scene"] == "saas" else "24 道菜的名称与价格、3 张售罄卡的 disabled")
+    mapping = {"scene": sc, "d": d, "nf": nf, "code": sp["code"], "feats": feats, "perobj": perobj}
 
     out = ["# 验收说明（ACCEPTANCE）", "",
            "订单编号：%(pid)s · 题号 #%(code)s · %(sc)s · Visual Coding 网站开发 · %(d)s" % dict(pid=sp["pid"], code=sp["code"], sc=sc, d=d), "",
@@ -56,7 +72,7 @@ def main():
         ls = lines_for(src, ac)
         out.append("%s 原文：%s" % (ac, txt))
         out.append("判定方式：%s —— %s" % (txt, how2))
-        out.append("复核命令：python tools/verify.py    # 34 条断言，逐条 [ACn] 锚点")
+        out.append("复核命令：python tools/verify.py    # 35 条断言，逐条 [ACn] 锚点")
         out.append("实际输出原文：")
         if ls:
             out.extend(ls)
@@ -77,7 +93,7 @@ def main():
                    "| M05 | app.js 订单号恒为 0001 | V21 必红 |", "| M06 | app.js 搜索过滤失效 | V13 必红 |"]
     mx = ["# 验证矩阵（AC → 断言编号 → 硬阈值 → 复核命令）", "",
           "| AC | 断言编号 | 硬阈值 | 复核命令 |", "|---|---|---|---|",
-          "| AC1 | V01 V02 V03 V04 V05 | brief ≥800 字；data schema 完整；rubric 24 行；reference 非空；PNG ≥5KB | python tools/verify.py |",
+          "| AC1 | V01 V02 V03 V04 V05 V35 | brief ≥800 字；data schema 完整；rubric 24 行；reference 非空；PNG ≥5KB；文本文件纯 LF | python tools/verify.py |",
           "| AC2 | V06 V07 V08 V09 V10 V11-V21 | http=200；外网 0；console 0；scrollWidth≤375；可交互≤2000ms；功能点逐条 | python tools/verify.py |",
           "| AC3 | V22 V23 V24 V25 V26 V27 V28 | 24 行×5 列；6/12/6；阈值含数字；是/否；另一正则同数 | python tools/verify.py |",
           "| AC4 | V29 V30 V31 V32 | 4 素材全列；含训练+改写；sha256 逐位；外部链接 0 | python tools/verify.py |",
@@ -86,6 +102,7 @@ def main():
           "| 编号 | 改坏什么 | 预期结果 |", "|---|---|---|"] + mutrows + [
           "| I01 | 删 rubric.md | V03 必红 |", "| I02 | data.json 删一个字段 | V02 必红 |",
           "| I03 | SOURCES.md 改一位 sha256 | V31 必红 |", "| I04 | 删一张线框 PNG | V05 必红 |",
+          "| I05 | README.md 写成 CRLF 字节 | V35 必红 |",
           "", "## 判据有判别力（正向自证）", "",
           "- V12/V13 用 data.json 独立计算期望值（含整数分年付换算），与浏览器 DOM 的 data-price-fen 比对（两路不同源）",
           "- V16 断言非法邮箱被阻断后 #receipt 仍 hidden（反向对照：合法提交 V17 必须出现回执）",

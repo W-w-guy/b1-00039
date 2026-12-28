@@ -91,7 +91,8 @@ def main():
         else:
             missed += 1
             print("[MISSED ] %s %s | rc=%s" % (mid, desc, rc), flush=True)
-    print("MUTATION 抓到 %d/%d（每条 CAUGHT = 故意改坏后 verify 正确地变红）| MISSED %d | INVALID %d" % (caught, len(MUT), missed, invalid), flush=True)
+    print("MUTATION 抓到 %d/%d（每条 [CAUGHT] = 故意改坏后 verify 正确地变红；看的是 MISSED 与 INVALID 是否为 0）" % (caught, len(MUT)), flush=True)
+    print("CAUGHT %d / MISSED %d / INVALID %d" % (caught, missed, invalid), flush=True)
     return 0 if (caught == len(MUT) and invalid == 0) else 1
 
 

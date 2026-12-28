@@ -26,6 +26,12 @@ def _tamper_sha(d):
     open(p, "w", encoding="utf-8", newline="\n").write(s2)
 
 
+def _crlf_bytes(d):
+    p = os.path.join(d, "README.md")
+    b = open(p, "rb").read().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+    open(p, "wb").write(b)
+
+
 def _wire(sp):
     return ("wf_hero.png" if sp["scene"] == "saas" else "wf_menu.png")
 
@@ -38,8 +44,10 @@ def main():
         ("I02", "data.json 删一个字段", _drop_field, "V02 必红"),
         ("I03", "SOURCES.md 改一位 sha", _tamper_sha, "V31 必红"),
         ("I04", "删掉 wireframes/%s" % wf, (lambda d: os.remove(os.path.join(d, "wireframes", wf))), "V05 必红"),
+        ("I05", "把 README.md 写成 CRLF 字节", _crlf_bytes, "V35(纯 LF) 必红"),
     ]
     caught = 0
+    invalid = 0
     for iid, desc, fn, expect in INJ:
         tmp = tempfile.mkdtemp(prefix="b1_inj_")
         dst = os.path.join(tmp, "pkg")
@@ -53,8 +61,9 @@ def main():
             print("[CAUGHT ] %s %s | %s | %d 条 FAIL" % (iid, desc, expect, len(fails)), flush=True)
         else:
             print("[MISSED ] %s %s | rc=%s" % (iid, desc, r.returncode), flush=True)
-    print("INJECT 抓到 %d/%d（每条 CAUGHT = 交付物改坏后 verify 正确地变红）" % (caught, len(INJ)), flush=True)
-    return 0 if caught == len(INJ) else 1
+    print("INJECT 抓到 %d/%d（每条 [CAUGHT] = 交付物改坏后 verify 正确地变红）" % (caught, len(INJ)), flush=True)
+    print("INJECT SUMMARY  抓到 %d/%d，未抓 %d，失效 %d" % (caught, len(INJ), len(INJ) - caught, invalid), flush=True)
+    return 0 if (caught == len(INJ) and invalid == 0) else 1
 
 
 if __name__ == "__main__":

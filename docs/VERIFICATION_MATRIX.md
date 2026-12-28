@@ -2,7 +2,7 @@
 
 | AC | 断言编号 | 硬阈值 | 复核命令 |
 |---|---|---|---|
-| AC1 | V01 V02 V03 V04 V05 | brief ≥800 字；data schema 完整；rubric 24 行；reference 非空；PNG ≥5KB | python tools/verify.py |
+| AC1 | V01 V02 V03 V04 V05 V35 | brief ≥800 字；data schema 完整；rubric 24 行；reference 非空；PNG ≥5KB；文本文件纯 LF | python tools/verify.py |
 | AC2 | V06 V07 V08 V09 V10 V11-V21 | http=200；外网 0；console 0；scrollWidth≤375；可交互≤2000ms；功能点逐条 | python tools/verify.py |
 | AC3 | V22 V23 V24 V25 V26 V27 V28 | 24 行×5 列；6/12/6；阈值含数字；是/否；另一正则同数 | python tools/verify.py |
 | AC4 | V29 V30 V31 V32 | 4 素材全列；含训练+改写；sha256 逐位；外部链接 0 | python tools/verify.py |
@@ -22,6 +22,7 @@
 | I02 | data.json 删一个字段 | V02 必红 |
 | I03 | SOURCES.md 改一位 sha256 | V31 必红 |
 | I04 | 删一张线框 PNG | V05 必红 |
+| I05 | README.md 写成 CRLF 字节 | V35 必红 |
 
 ## 判据有判别力（正向自证）
 

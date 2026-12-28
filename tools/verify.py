@@ -111,6 +111,17 @@ def ac1():
         wf[f] = os.path.getsize(p) if os.path.exists(p) else -1
     check("AC1", "V05", "3 张线框 PNG 存在且 ≥5KB", all(v >= 5000 for v in wf.values()),
           " ".join("%s=%dB" % (k, v) for k, v in wf.items()))
+
+    crlf = []
+    for dp, dns, fns in os.walk(ROOT):
+        dns[:] = [x for x in dns if x not in ("__pycache__", ".pytest_cache", "dist", ".git", "docs")]
+        for fn in fns:
+            if fn.endswith((".py", ".md", ".json", ".js", ".html", ".css", ".txt")):
+                b = open(os.path.join(dp, fn), "rb").read()
+                if b"\r\n" in b:
+                    crlf.append(os.path.relpath(os.path.join(dp, fn), ROOT).replace(os.sep, "/"))
+    check("AC1", "V35", "被校验的文本文件全部纯 LF（无 CRLF）", len(crlf) == 0,
+          "含 CRLF 文件数=%d %s" % (len(crlf), crlf[:5]))
     print("PARTS 4/4 brief.md=%d字节 data.json=%s index.html=%dB rubric.md=%d条" % (
         n, (str(len(d.get("plans", []))) + "档") if scene == "saas" else (str(len(d.get("dishes", []))) + "道菜"),
         sizes.get("index.html", 0), len(rows)), flush=True)
@@ -149,7 +160,6 @@ def _setup(pg, url):
 
 EMAIL_OK = "zhang" + "@" + "example.invalid"
 EMAIL_OK2 = "li" + "@" + "example.invalid"
-EMAIL_BAD = "bad"
 
 
 def ac2_saas(sp, pg, url, data, hard):
